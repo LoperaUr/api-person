@@ -1,6 +1,7 @@
 package com.pragma.apiperson.infrastructure.entrypoints.handler;
 
 import com.pragma.apiperson.domain.api.PersonServicePort;
+import com.pragma.apiperson.infrastructure.entrypoints.dto.EnrollmentRequest;
 import com.pragma.apiperson.infrastructure.entrypoints.dto.PersonDTO;
 import com.pragma.apiperson.infrastructure.entrypoints.mapper.PersonMapper;
 import lombok.RequiredArgsConstructor;

@@ -1,5 +1,6 @@
 package com.pragma.apiperson.infrastructure.entrypoints;
 
+import com.pragma.apiperson.infrastructure.entrypoints.handler.EnrollmentHandler;
 import com.pragma.apiperson.infrastructure.entrypoints.handler.PersonHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,12 +12,13 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 public class RouterRest {
 
     @Bean
-    public RouterFunction<ServerResponse> personRouter(PersonHandler handler) {
+    public RouterFunction<ServerResponse> personRouter(PersonHandler personHandler, EnrollmentHandler enrollmentHandler) {
         return RouterFunctions.route()
                 .path("/api/persons", builder -> builder
-                        .POST("", handler::save)
-                        .GET("", handler::getAll)
-                        .GET("/{id}", handler::getById)
+                        .POST("", personHandler::save)
+                        .GET("", personHandler::getAll)
+                        .GET("/{id}", personHandler::getById)
+                        .POST("/bootcamps", enrollmentHandler::enroll)
                 )
                 .build();
     }
