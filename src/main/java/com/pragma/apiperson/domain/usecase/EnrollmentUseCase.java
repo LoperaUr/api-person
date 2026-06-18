@@ -8,6 +8,7 @@ import com.pragma.apiperson.domain.model.Bootcamp;
 import com.pragma.apiperson.domain.model.Enrollment;
 import com.pragma.apiperson.domain.spi.BootcampPersonPersistencePort;
 import com.pragma.apiperson.domain.spi.BootcampServicePort;
+import com.pragma.apiperson.domain.spi.ReportServicePort;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDate;
@@ -22,13 +23,16 @@ public class EnrollmentUseCase implements EnrollmentServicePort {
     private final PersonServicePort personServicePort;
     private final BootcampServicePort bootcampServicePort;
     private final BootcampPersonPersistencePort bootcampPersonPersistencePort;
+    private final ReportServicePort reportServicePort;
 
     public EnrollmentUseCase(PersonServicePort personServicePort,
                              BootcampServicePort bootcampServicePort,
-                             BootcampPersonPersistencePort bootcampPersonPersistencePort) {
+                             BootcampPersonPersistencePort bootcampPersonPersistencePort,
+                             ReportServicePort reportServicePort) {
         this.personServicePort = personServicePort;
         this.bootcampServicePort = bootcampServicePort;
         this.bootcampPersonPersistencePort = bootcampPersonPersistencePort;
+        this.reportServicePort = reportServicePort;
     }
 
     /**
@@ -59,7 +63,14 @@ public class EnrollmentUseCase implements EnrollmentServicePort {
                 // Verificar que no haya solapamiento de fechas entre bootcamps activos
                 .flatMap(this::validateNoDateOverlap)
                 // Persistir la inscripción
-                .flatMap(this::saveEnrollment);
+                .flatMap(this::saveEnrollment)
+                // Fire-and-forget: publicar evento de inscripción al servicio de reportes
+                .flatMap(result -> personServicePort.findById(result.getPersonId())
+                        .doOnNext(person -> result.getBootcampIds().forEach(bootcampId ->
+                                reportServicePort.publishPersonEnrolled(bootcampId, person.getName(), person.getEmail())
+                        ))
+                        .thenReturn(result)
+                );
     }
 
     /**

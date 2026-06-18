@@ -16,3 +16,7 @@ server:
 bootcamp:
   service:
     base-url: http://localhost:8082
+
+report:
+  service:
+    base-url: http://localhost:8084
